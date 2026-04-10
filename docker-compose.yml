@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    ports:
+      - "25:25"
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    env_file: .env
+    depends_on:
+      - spamassassin
+    restart: unless-stopped
+
+  spamassassin:
+    image: instantlinux/spamassassin:latest
+    expose:
+      - "783"
+    restart: unless-stopped

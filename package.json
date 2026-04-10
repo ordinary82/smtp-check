@@ -1,0 +1,22 @@
+{
+  "name": "smtp-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Email authentication verification service — SPF/DKIM/DMARC/ARC + SpamAssassin scoring",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "dotenv": "^16.4.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "mailauth": "^4.7.0",
+    "mailparser": "^3.7.0",
+    "nodemailer": "^6.9.0",
+    "smtp-server": "^3.13.0",
+    "uuid": "^10.0.0"
+  }
+}

@@ -1,0 +1,70 @@
+<%- include('layout', { body: content(), pageTitle: 'Recent Checks' }) %>
+<%
+function content() {
+  return `
+<h1 class="text-2xl font-bold mb-4">Recent Checks</h1>
+
+${checks.length === 0 ? `
+<div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+  <p class="text-lg mb-2">No checks yet</p>
+  <p class="text-sm">Send a test email to <code class="bg-gray-100 px-2 py-1 rounded">check-auth-YOU=yourdomain.com@smtpcheck.example.com</code></p>
+</div>
+` : `
+<div class="bg-white rounded-lg shadow overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+      <tr>
+        <th class="px-4 py-3 text-left">Date</th>
+        <th class="px-4 py-3 text-left">From</th>
+        <th class="px-4 py-3 text-left">Subject</th>
+        <th class="px-4 py-3 text-center">SPF</th>
+        <th class="px-4 py-3 text-center">DKIM</th>
+        <th class="px-4 py-3 text-center">DMARC</th>
+        <th class="px-4 py-3 text-center">Spam Score</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      ${checks.map(c => `
+      <tr class="hover:bg-gray-50">
+        <td class="px-4 py-3 whitespace-nowrap">
+          <a href="/check/${c.id}" class="text-blue-600 hover:underline">${new Date(c.checked_at).toLocaleString()}</a>
+        </td>
+        <td class="px-4 py-3">${escapeHtml(c.mail_from)}</td>
+        <td class="px-4 py-3 max-w-xs truncate">${escapeHtml(c.subject || '')}</td>
+        <td class="px-4 py-3 text-center">${badge(c.spf_result)}</td>
+        <td class="px-4 py-3 text-center">${badge(dkimSummary(c.dkim_parsed))}</td>
+        <td class="px-4 py-3 text-center">${badge(c.dmarc_result)}</td>
+        <td class="px-4 py-3 text-center">${spamBadge(c.spam_score, c.spam_is_spam)}</td>
+      </tr>
+      `).join('')}
+    </tbody>
+  </table>
+</div>
+`}
+`;
+}
+
+function badge(result) {
+  if (!result) return '<span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">none</span>';
+  const r = result.toLowerCase();
+  if (r === 'pass') return '<span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800">pass</span>';
+  if (r === 'fail') return '<span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800">fail</span>';
+  if (r === 'softfail') return '<span class="px-2 py-1 rounded text-xs bg-yellow-100 text-yellow-800">softfail</span>';
+  return '<span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">' + escapeHtml(result) + '</span>';
+}
+
+function spamBadge(score, isSpam) {
+  if (score === null || score === undefined) return '<span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-600">n/a</span>';
+  const cls = isSpam ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800';
+  return '<span class="px-2 py-1 rounded text-xs ' + cls + '">' + score.toFixed(1) + '</span>';
+}
+
+function dkimSummary(parsed) {
+  if (!parsed || parsed.length === 0) return 'none';
+  return parsed[0].result || 'none';
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+%>
